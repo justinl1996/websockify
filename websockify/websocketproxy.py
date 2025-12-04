@@ -133,8 +133,8 @@ Traffic Legend:
         # Option unavailable when listening to unix socket
         if not self.server.unix_listen:
             self.request.setsockopt(socket.SOL_TCP, socket.TCP_NODELAY, 1)
-        if not self.server.wrap_cmd and not self.server.unix_target:
-            tsock.setsockopt(socket.SOL_TCP, socket.TCP_NODELAY, 1)
+        #if not self.server.wrap_cmd and not self.server.unix_target:
+        #    tsock.setsockopt(socket.SOL_TCP, socket.TCP_NODELAY, 1)
 
         self.print_traffic(self.traffic_legend)
 
@@ -318,6 +318,7 @@ class WebSocketProxy(websockifyserver.WebSockifyServer):
         self.token_plugin = kwargs.pop('token_plugin', None)
         self.host_token = kwargs.pop('host_token', None)
         self.auth_plugin = kwargs.pop('auth_plugin', None)
+        self.udp = kwargs.pop("udp", False)
 
         # Last 3 timestamps command was run
         self.wrap_times = [0, 0, 0]
@@ -482,6 +483,8 @@ def websockify_init():
     parser = optparse.OptionParser(usage=usage)
     parser.add_option("--verbose", "-v", action="store_true",
                       help="verbose messages")
+    parser.add_option("--udp", "-u", action="store_true",
+                      help="use udp")
     parser.add_option("--traffic", action="store_true",
                       help="per frame traffic")
     parser.add_option("--record",

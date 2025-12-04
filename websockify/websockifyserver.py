@@ -249,7 +249,6 @@ class WebSockifyRequestHandler(WebSocketRequestHandlerMixIn, SimpleHTTPRequestHa
             self.log_message("opening record file: %s", fname)
             self.rec = open(fname, 'w+')
             self.rec.write("var VNC_frame_data = [\n")
-
         try:
             self.new_websocket_client()
         except self.CClose:
@@ -481,20 +480,21 @@ class WebSockifyServer():
             addrs.sort(key=lambda x: x[0])
             if prefer_ipv6:
                 addrs.reverse()
-            sock = socket.socket(addrs[0][0], addrs[0][1])
-
-            if tcp_keepalive:
-                sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-                if tcp_keepcnt:
-                    sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPCNT,
-                                    tcp_keepcnt)
-                if tcp_keepidle:
-                    sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPIDLE,
-                                    tcp_keepidle)
-                if tcp_keepintvl:
-                    sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPINTVL,
-                                    tcp_keepintvl)
-
+            if not connect:
+                sock = socket.socket(addrs[0][0], addrs[0][1])
+                if tcp_keepalive:
+                    sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+                    if tcp_keepcnt:
+                        sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPCNT,
+                                        tcp_keepcnt)
+                    if tcp_keepidle:
+                        sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPIDLE,
+                                        tcp_keepidle)
+                    if tcp_keepintvl:
+                        sock.setsockopt(socket.SOL_TCP, socket.TCP_KEEPINTVL,
+                                        tcp_keepintvl)
+            else:
+                sock = socket.socket(addrs[0][0], socket.SOCK_DGRAM)
             if connect:
                 sock.connect(addrs[0][4])
                 if use_ssl:
